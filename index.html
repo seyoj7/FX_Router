@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>FX_ROUTER | TERMINAL</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <script src="app.js"></script>
+
+    <style>
+        :root {
+            --grid-line: rgba(0, 255, 136, 0.03);
+            --page-bg: #000000;
+            --panel-bg: #1a1a1a;
+            --terminal-bg: #000000;
+            --card-shadow: #00d9ffd0;
+            --muted-text: #e4e4e7;
+            --muted-border: #3f3f46;
+            --footer-border: #27272a;
+        }
+
+        html.light {
+            --grid-line: rgba(0, 0, 0, 0.06);
+            --page-bg: #f8f8f3;
+            --panel-bg: #ffffff;
+            --terminal-bg: #f4f4ed;
+            --card-shadow: #0095ad66;
+            --muted-text: #27272a;
+            --muted-border: #a1a1aa;
+            --footer-border: #a1a1aa;
+        }
+
+        /* ── Material Symbols ── */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .history-panel-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .history-drawer-hidden {
+            transform: translateX(100%);
+        }
+
+        /* ── Grid background ── */
+        body {
+            background-color: var(--page-bg);
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: max(884px, 100dvh);
+        }
+
+        /* ── Shared utilities ── */
+        .brutalist-shadow {
+            box-shadow: 4px 4px 0px 0px var(--card-shadow);
+        }
+
+        html.light body {
+            color: #111827;
+        }
+
+        html.light .top-bar,
+        html.light .mobile-nav,
+        html.light .desktop-footer,
+        html.light .transactions-drawer,
+        html.light .transactions-header,
+        html.light .transactions-item,
+        html.light .swap-card,
+        html.light .terminal-panel {
+            background-color: var(--panel-bg) !important;
+        }
+
+        html.light .top-bar,
+        html.light .mobile-nav,
+        html.light .transactions-drawer {
+            border-color: #0cbbe7 !important;
+        }
+
+        html.light .desktop-footer {
+            border-color: var(--footer-border) !important;
+        }
+
+        html.light .terminal-panel {
+            background-color: var(--terminal-bg) !important;
+        }
+
+        html.light .field-surface,
+        html.light .field-token,
+        html.light .field-input,
+        html.light .field-terminal {
+            background-color: var(--terminal-bg) !important;
+            border-color: var(--muted-border) !important;
+            color: #0f172a !important;
+        }
+
+        html.light .field-input::placeholder,
+        html.light .field-token::placeholder {
+            color: #64748b;
+        }
+
+        html.light .text-zinc-200 {
+            color: var(--muted-text) !important;
+        }
+
+        html.light .text-white {
+            color: #0f172a !important;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+    </style>
+</head>
+
+<body
+    class="font-body-md text-on-background min-h-screen flex flex-col selection:bg-primary-container selection:text-black">
+
+    <!-- TOP APP BAR -->
+    <header
+        class="top-bar fixed top-0 left-0 w-full z-50 flex items-center justify-between px-2.5 sm:px-4 md:px-6 h-16 bg-black border-b-2 border-primary-container">
+
+        <!-- Left: logo + desktop nav -->
+        <div class="flex items-center">
+            <div class="flex items-center gap-1.5 md:gap-2 border-r-2 border-primary-container pr-2.5 md:pr-4">
+                <span
+                    class="font-['Space_Grotesk'] font-black text-lg md:text-xl text-primary-container tracking-tighter">
+                    FX_ROUTER
+                </span>
+                <!-- version tag — desktop only -->
+                <span class="hidden md:inline font-mono text-xs text-primary-container opacity-60">V1.0</span>
+            </div>
+
+            <a class="md:hidden flex items-center gap-1 ml-1 px-1.5 py-1 text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-tighter text-zinc-200 hover:bg-primary-container hover:text-black transition-none"
+                href="https://testnet.arcscan.app/" target="_blank" rel="noopener noreferrer">
+                <span>EXPLORER</span>
+                <span class="material-symbols-outlined text-[12px] leading-none">north_east</span>
+            </a>
+
+            <!-- Desktop nav links -->
+            <nav class="hidden md:flex ml-6 gap-6">
+                <a class="font-['Space_Grotesk'] font-mono uppercase tracking-tighter text-primary-container border-b-2 border-primary-container pb-1"
+                    href="#" id="desktop-router-link">ROUTER</a>
+                <a class="font-['Space_Grotesk'] font-mono uppercase tracking-tighter text-zinc-200 hover:bg-primary-container hover:text-black transition-none px-2"
+                    href="#" id="desktop-transactions-link" data-open-transactions>TRANSACTIONS</a>
+                <a class="font-['Space_Grotesk'] font-mono uppercase tracking-tighter text-zinc-200 hover:bg-primary-container hover:text-black transition-none px-2"
+                    href="https://testnet.arcscan.app/" target="_blank" rel="noopener noreferrer">EXPLORER <span
+                        class="material-symbols-outlined text-[14px] align-middle">north_east</span></a>
+            </nav>
+        </div>
+
+        <!-- Right: theme toggle + wallet button -->
+        <div class="flex items-center gap-0.5 md:gap-2">
+            <button id="theme-toggle"
+                class="flex text-primary-container p-1.5 md:p-2 hover:bg-primary-container hover:text-black transition-none items-center justify-center"
+                aria-label="Toggle theme">
+                <span id="theme-toggle-icon" class="material-symbols-outlined">light_mode</span>
+            </button>
+            <button id="wallet-connect-button"
+                class="bg-primary-container text-black font-['Space_Grotesk'] font-bold uppercase px-1.5 md:px-3 py-1.5 md:py-2.5 text-[11px] md:text-sm hover:bg-white transition-none active:translate-y-0.5 border border-primary-container min-w-[6.75rem] md:min-w-[7.5rem]">
+                CONNECT_WALLET
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT-->
+    <main class="flex-grow flex flex-col items-center justify-center pt-24 pb-20 md:pb-16 px-4">
+        <div class="w-full max-w-xl">
+
+            <!-- ── EXECUTE_SWAP Card ── -->
+            <div
+                class="swap-card bg-[#1A1A1A] border-2 border-primary-container brutalist-shadow relative overflow-hidden">
+
+                <!-- Card header bar -->
+                <div class="bg-primary-container px-4 py-2 flex justify-between items-center">
+                    <h1
+                        class="text-black font-['Space_Grotesk'] font-bold uppercase tracking-tight text-base md:text-lg">
+                        EXECUTE_SWAP
+                    </h1>
+                    <!-- Decorative squares -->
+                    <div class="flex gap-2 shrink-0">
+                        <div class="w-3 h-3 bg-black"></div>
+                        <div class="w-3 h-3 border border-black"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 md:p-6 space-y-5 md:space-y-6">
+
+                    <!-- ── Token selectors — single layout for all screen sizes ── -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-3 items-end">
+
+                        <!-- FROM_TOKEN -->
+                        <div class="space-y-2">
+                            <label
+                                class="block font-label-mono text-primary-container text-xs uppercase tracking-widest">
+                                FROM_TOKEN
+                            </label>
+                            <div class="relative">
+                                <select id="from-token-select"
+                                    class="field-token w-full bg-black bg-none border border-zinc-700 text-on-surface p-3 pr-10 font-mono focus:border-primary-container focus:ring-0 appearance-none rounded-none cursor-pointer">
+                                    <option value="" selected disabled>SELECT</option>
+                                </select>
+                                <span
+                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-zinc-200 pointer-events-none text-base">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Swap icon — items-end on parent centres it against the select inputs -->
+                        <div class="flex items-center justify-center self-center mt-5">
+                            <span
+                                class="field-surface material-symbols-outlined text-primary-container bg-black border border-zinc-700 p-1">
+                                arrow_forward
+                            </span>
+                        </div>
+
+                        <!-- TO_TOKEN -->
+                        <div class="space-y-2">
+                            <label
+                                class="block font-label-mono text-primary-container text-xs uppercase tracking-widest">
+                                TO_TOKEN
+                            </label>
+                            <div class="relative">
+                                <select id="to-token-select"
+                                    class="field-token w-full bg-black bg-none border border-zinc-700 text-on-surface p-3 pr-10 font-mono focus:border-primary-container focus:ring-0 appearance-none rounded-none cursor-pointer">
+                                    <option value="" selected disabled>SELECT</option>
+                                </select>
+                                <span
+                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-zinc-200 pointer-events-none text-base">
+                                    expand_more
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Input amount ── -->
+                    <div class="space-y-2">
+                        <label class="block font-label-mono text-primary-container text-xs uppercase tracking-widest">
+                            INPUT_AMOUNT
+                        </label>
+                        <div
+                            class="field-surface flex items-center border border-zinc-700 focus-within:border-primary-container bg-black p-1">
+                            <input id="amount-input"
+                                class="field-input flex-1 bg-transparent border-none text-on-surface font-mono text-lg p-2 focus:ring-0 focus:outline-none"
+                                placeholder="0.00" type="text" />
+                            <span id="max-amount-button"
+                                class="px-4 text-zinc-200 font-mono text-sm cursor-pointer hover:text-white">MAX</span>
+                        </div>
+                    </div>
+
+                    <!-- ── Recipient address ── -->
+                    <div class="space-y-2">
+                        <label class="block font-label-mono text-primary-container text-xs uppercase tracking-widest">
+                            RECIPIENT_ADDRESS
+                        </label>
+                        <div
+                            class="field-surface flex items-center border border-zinc-700 focus-within:border-primary-container bg-black p-2 gap-2">
+                            <input id="recipient-input"
+                                class="field-input flex-1 bg-transparent border-none text-on-surface font-mono text-sm focus:ring-0 focus:outline-none truncate"
+                                placeholder="0x..." type="text" />
+                        </div>
+                    </div>
+
+                    <!-- ── GET_QUOTE CTA ── -->
+                    <button id="quote-button"
+                        class="w-full py-4 bg-[#1A1A1A] border border-primary-container text-primary-container font-bold tracking-[0.2em] hover:bg-primary-container hover:text-black transition-none active:translate-y-0.5">
+                        [ GET_QUOTE ]
+                    </button>
+
+                    <!-- ── Quote details ── -->
+                    <div class="border-t border-zinc-800 pt-5 space-y-4">
+                        <div class="flex justify-between items-center text-xs font-label-mono">
+                            <span class="text-zinc-200">BEST_ROUTE:</span>
+                            <span id="best-route-value" class="text-primary-container">AWAITING_QUOTE</span>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-zinc-800 pb-4">
+                            <div>
+                                <p class="text-zinc-200 font-mono text-[10px] uppercase">ESTIMATED_OUTPUT</p>
+                                <p id="estimated-output-value" class="font-bold text-white text-xl">
+                                    -- <span id="estimated-output-token"
+                                        class="text-sm font-normal text-zinc-200">--</span>
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-zinc-200 font-mono text-[10px] uppercase">SLIPPAGE_MAX</p>
+                                <p id="slippage-max-value" class="text-primary-container font-mono">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── CONFIRM CTA ── -->
+                    <button id="execute-button"
+                        class="w-full py-4 bg-primary-container text-black font-black uppercase tracking-tighter hover:bg-white transition-none active:translate-y-0.5">
+                        CONFIRM_SWAP_TRANSACTION
+                    </button>
+
+                    <!-- ── Status console ── -->
+                    <div
+                        class="terminal-panel bg-black p-4 border border-zinc-800 font-mono text-[11px] leading-relaxed">
+                        <div class="flex items-center gap-2 text-primary-container">
+                            <span class="w-2 h-2 bg-primary-container animate-pulse inline-block"></span>
+                            STATUS: <span id="status-value" class="text-primary-container">IDLE</span>
+                        </div>
+                        <div id="wallet-status-line" class="text-zinc-200 mt-1 truncate">
+                            WALLET: DISCONNECTED
+                        </div>
+                        <div id="wallet-tokens-line" class="text-zinc-200 mt-1 truncate">
+                            TOKENS: --
+                        </div>
+                        <div id="swap-log-line-1" class="text-primary-container mt-1 truncate"></div>
+                        <div id="swap-log-line-2" class="text-primary-container mt-0.5 truncate"></div>
+                        <div id="swap-log-line-3" class="text-primary-container mt-0.5 truncate"></div>
+                    </div>
+
+                </div><!-- /card body -->
+
+                <!-- Decorative corner triangle -->
+                <div class="absolute bottom-0 right-0 w-16 h-16 opacity-20 pointer-events-none">
+                    <div class="w-full h-full bg-primary-container"
+                        style="clip-path: polygon(100% 0, 0% 100%, 100% 100%);"></div>
+                </div>
+
+            </div><!-- /EXECUTE_SWAP card -->
+        </div>
+    </main>
+
+    <!-- BOTTOM NAV — mobile only (md: hidden)-->
+    <nav
+        class="mobile-nav fixed bottom-0 left-0 w-full z-50 flex justify-around items-stretch h-16 bg-[#1A1A1A] border-t-2 border-primary-container md:hidden">
+        <a class="flex flex-col items-center justify-center bg-primary-container text-black p-1 h-full w-full transition-none"
+            href="#" id="mobile-swap-link">
+            <span class="material-symbols-outlined">arrow_forward</span>
+            <span class="font-mono uppercase text-[10px] font-bold">ROUTER</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-zinc-200 p-1 w-full hover:bg-primary-container/20 transition-none"
+            href="#" id="mobile-transactions-link" data-open-transactions>
+            <span class="material-symbols-outlined">receipt_long</span>
+            <span class="font-mono uppercase text-[10px] font-bold">TRANSACTIONS</span>
+        </a>
+    </nav>
+
+    <section id="transactions-panel" class="fixed inset-0 z-[60] history-panel-hidden transition-opacity duration-200">
+        <button id="transactions-backdrop" aria-label="Close transactions panel"
+            class="absolute inset-0 bg-black/70"></button>
+
+        <aside id="transactions-drawer"
+            class="transactions-drawer history-drawer-hidden absolute top-0 right-0 h-full w-full max-w-md bg-black border-l-2 border-primary-container transition-transform duration-200">
+            <div
+                class="transactions-header flex items-center justify-between border-b-2 border-primary-container px-4 py-3 bg-[#121212]">
+                <h2 class="font-['Space_Grotesk'] font-black text-primary-container uppercase tracking-tight text-lg">
+                    TRANSACTION_HISTORY</h2>
+                <button id="close-transactions-panel"
+                    class="flex items-center justify-center border border-primary-container p-1 text-primary-container hover:bg-primary-container hover:text-black"
+                    aria-label="Close transactions panel">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div id="transactions-list" class="h-[calc(100%-64px)] overflow-y-auto p-4">
+                <article id="no-transactions-item" class="transactions-item border border-zinc-700 p-4 bg-[#111111]">
+                    <p class="font-mono text-xs text-zinc-200">NO_TRANSACTIONS_FOUND</p>
+                    <p class="font-mono text-[11px] text-zinc-400 mt-2">Transactions will appear here after your first
+                        swap.</p>
+                </article>
+            </div>
+        </aside>
+    </section>
+
+    <!-- FOOTER STATUS BAR — desktop only (hidden on mobile)-->
+    <footer
+        class="desktop-footer hidden md:fixed md:bottom-0 md:flex w-full h-8 items-center justify-between px-6 bg-black z-50 border-t border-zinc-800">
+        <span class="font-mono text-[10px] tracking-widest text-primary-container uppercase">
+            SYSTEM_STATUS: Online
+        </span>
+        <div class="flex gap-4">
+            <a class="font-mono text-[10px] tracking-widest text-zinc-200 hover:text-primary-container transition-none uppercase"
+                href="#">Powered by arc testnet</a>
+        </div>
+    </footer>
+
+</body>
+
+</html>
